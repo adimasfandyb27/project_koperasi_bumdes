@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+
+    .scrollbar-modern::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .scrollbar-modern::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .scrollbar-modern::-webkit-scrollbar-thumb {
+        background: rgba(100, 116, 139, 0.4);
+        border-radius: 10px;
+    }
+
+    .scrollbar-modern::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.7);
+    }
+
+    .scrollbar-modern {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(100, 116, 139, 0.4) transparent;
+    }
+
+}
