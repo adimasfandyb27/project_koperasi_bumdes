@@ -336,7 +336,7 @@
                         @endcan
 
                     </div>
-'
+
                 </div>
 
             </div>

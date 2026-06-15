@@ -16,7 +16,8 @@
 
         <div class="bg-white rounded-2xl shadow p-6">
 
-            <form action="{{ route('purchase.update', $purchase->id) }}" method="POST">
+            <form x-data="purchaseEditForm()" x-init="init()" action="{{ route('purchase.update', $purchase->id) }}"
+                method="POST">
                 @csrf
                 @method('PUT')
 
@@ -74,7 +75,7 @@
                             Unit Usaha
                         </label>
 
-                        <select name="unit_usaha_id" class="w-full border rounded-xl px-4 py-3">
+                        <select name="unit_usaha_id" x-model="unit_usaha_id" class="w-full border rounded-xl px-4 py-3">
 
                             <option value="">
                                 -- Pilih Unit Usaha --
@@ -129,9 +130,8 @@
                             Subtotal
                         </label>
 
-                        <input type="number" step="0.01" name="subtotal" id="subtotal"
-                            value="{{ $purchase->subtotal }}" class="w-full border rounded-xl px-4 py-3 bg-gray-100"
-                            readonly>
+                        <input type="number" step="0.01" name="subtotal" x-model="subtotal" readonly
+                            class="w-full border rounded-xl px-4 py-3 bg-gray-100">
                     </div>
 
                     <!-- Diskon -->
@@ -140,8 +140,8 @@
                             Diskon
                         </label>
 
-                        <input type="number" step="0.01" name="diskon" id="diskon"
-                            value="{{ old('diskon', $purchase->diskon) }}" class="w-full border rounded-xl px-4 py-3">
+                        <input type="number" step="0.01" name="diskon" x-model="diskon" @input="calculateTotal()"
+                            class="w-full border rounded-xl px-4 py-3">
 
                         @error('diskon')
                             <small class="text-red-500">{{ $message }}</small>
@@ -156,8 +156,10 @@
                                 Detail Barang
                             </label>
 
-                            <button type="button" id="btnTambahBarang"
-                                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
+                            <button type="button" @click="addRow" :disabled="!unit_usaha_id"
+                                class="bg-green-600 hover:bg-green-700
+           disabled:bg-gray-300
+           text-white px-4 py-2 rounded-lg">
 
                                 + Tambah Barang
 
@@ -181,22 +183,27 @@
 
                                 <tbody>
 
-                                    @foreach ($purchase->details as $index => $detail)
+                                    <template x-for="(item,index) in items" :key="index">
+
                                         <tr>
 
                                             <td class="p-2">
 
-                                                <select name="details[{{ $index }}][product_id]"
-                                                    class="w-full border rounded-lg px-3 py-2" required>
+                                                <select x-model.number="item.product_id" @change="setProduct(index)"
+                                                    :name="'details[' + index + '][product_id]'"
+                                                    class="w-full border rounded-lg px-3 py-2">
 
-                                                    @foreach ($products as $product)
-                                                        <option value="{{ $product->id }}"
-                                                            {{ $detail->product_id == $product->id ? 'selected' : '' }}>
+                                                    <option value="">Pilih Produk</option>
 
-                                                            {{ $product->nama_produk }}
+                                                    <template x-for="product in filteredProducts"
+                                                        :key="product.id">
 
+                                                        <option :value="product.id"
+                                                            :selected="item.product_id == product.id"
+                                                            x-text="product.nama_produk">
                                                         </option>
-                                                    @endforeach
+
+                                                    </template>
 
                                                 </select>
 
@@ -204,33 +211,30 @@
 
                                             <td class="p-2">
 
-                                                <input type="number" step="0.01"
-                                                    name="details[{{ $index }}][qty]"
-                                                    value="{{ $detail->qty }}"
-                                                    class="qty w-full border rounded-lg px-3 py-2">
+                                                <input type="number" step="0.01" x-model="item.qty"
+                                                    @input="calc(index)" :name="'details[' + index + '][qty]'"
+                                                    class="w-full border rounded-lg px-3 py-2">
 
                                             </td>
 
                                             <td class="p-2">
 
-                                                <input type="number" step="0.01"
-                                                    name="details[{{ $index }}][harga]"
-                                                    value="{{ $detail->harga }}"
-                                                    class="harga w-full border rounded-lg px-3 py-2">
+                                                <input type="number" step="0.01" x-model="item.harga"
+                                                    @input="calc(index)" :name="'details[' + index + '][harga]'"
+                                                    class="w-full border rounded-lg px-3 py-2">
 
                                             </td>
 
                                             <td class="p-2">
 
-                                                <input type="number" value="{{ $detail->subtotal }}"
-                                                    class="subtotal-item w-full border rounded-lg px-3 py-2 bg-gray-100"
-                                                    readonly>
+                                                <input type="number" :value="item.subtotal" readonly
+                                                    class="w-full border rounded-lg px-3 py-2 bg-gray-100">
 
                                             </td>
 
                                             <td class="p-2 text-center">
 
-                                                <button type="button" class="hapus-barang text-red-600">
+                                                <button type="button" @click="removeRow(index)" class="text-red-600">
 
                                                     Hapus
 
@@ -239,7 +243,8 @@
                                             </td>
 
                                         </tr>
-                                    @endforeach
+
+                                    </template>
 
                                 </tbody>
 
@@ -255,9 +260,8 @@
                             Grand Total
                         </label>
 
-                        <input type="number" step="0.01" name="grand_total" id="grand_total"
-                            value="{{ old('grand_total', $purchase->grand_total) }}"
-                            class="w-full border rounded-xl px-4 py-3 bg-gray-100" readonly>
+                        <input type="number" step="0.01" name="grand_total" :value="grandTotal" readonly
+                            class="w-full border rounded-xl px-4 py-3 bg-gray-100">
 
                         @error('grand_total')
                             <small class="text-red-500">{{ $message }}</small>
@@ -298,135 +302,147 @@
     </div>
 
     <script>
-        let rowIndex = {{ $purchase->details->count() }};
+        const PRODUCTS = @json($products);
 
-        document.getElementById('btnTambahBarang')
-            .addEventListener('click', function() {
+        const PURCHASE_DETAILS = @json($purchaseDetails);
+        // console.log(PURCHASE_DETAILS);
+        // console.log(PRODUCTS);
 
-                let html = `
-    <tr>
+        function purchaseEditForm() {
 
-        <td class="p-2">
+            return {
 
-            <select name="details[${rowIndex}][product_id]"
-                class="w-full border rounded-lg px-3 py-2"
-                required>
+                unit_usaha_id: {{ $purchase->unit_usaha_id ?? 'null' }},
 
-                <option value="">Pilih Produk</option>
+                subtotal: {{ $purchase->subtotal }},
 
-                @foreach ($products as $product)
-                    <option value="{{ $product->id }}">
-                        {{ $product->nama_produk }}
-                    </option>
-                @endforeach
+                diskon: {{ $purchase->diskon ?? 0 }},
 
-            </select>
+                grandTotal: {{ $purchase->grand_total }},
 
-        </td>
+                items: PURCHASE_DETAILS.map(item => ({
+                    product_id: Number(item.product_id),
+                    qty: Number(item.qty),
+                    harga: Number(item.harga),
+                    subtotal: Number(item.subtotal),
+                })),
 
-        <td class="p-2">
+                init() {
+                    console.log('PURCHASE_DETAILS', PURCHASE_DETAILS);
+                    console.log('PRODUCTS', PRODUCTS);
+                    console.log('filteredProducts', this.filteredProducts);
+                    console.log('unit_usaha_id', this.unit_usaha_id);
+                    console.log(typeof PURCHASE_DETAILS[0].product_id);
+                    console.log(typeof PRODUCTS[0].id);
 
-            <input type="number"
-                step="0.01"
-                value="1"
-                name="details[${rowIndex}][qty]"
-                class="qty w-full border rounded-lg px-3 py-2">
+                    this.calculateTotal();
 
-        </td>
+                    this.$watch('unit_usaha_id', (value, oldValue) => {
 
-        <td class="p-2">
+                        if (
+                            oldValue &&
+                            value != oldValue &&
+                            confirm(
+                                'Mengubah Unit Usaha akan menghapus seluruh detail barang. Lanjutkan?'
+                            )
+                        ) {
 
-            <input type="number"
-                step="0.01"
-                value="0"
-                name="details[${rowIndex}][harga]"
-                class="harga w-full border rounded-lg px-3 py-2">
+                            this.items = [{
+                                product_id: '',
+                                qty: 1,
+                                harga: 0,
+                                subtotal: 0
+                            }];
 
-        </td>
+                            this.calculateTotal();
 
-        <td class="p-2">
+                        }
 
-            <input type="number"
-                class="subtotal-item w-full border rounded-lg px-3 py-2 bg-gray-100"
-                readonly>
+                    });
 
-        </td>
+                },
 
-        <td class="p-2 text-center">
+                get filteredProducts() {
 
-            <button type="button"
-                class="hapus-barang text-red-600">
 
-                Hapus
+                    if (!this.unit_usaha_id) {
+                        return [];
+                    }
 
-            </button>
+                    return PRODUCTS.filter(
+                        p => p.unit_usaha_id == this.unit_usaha_id
+                    );
 
-        </td>
+                },
 
-    </tr>
-    `;
+                addRow() {
 
-                document.querySelector('#tableBarang tbody')
-                    .insertAdjacentHTML('beforeend', html);
+                    this.items.push({
+                        product_id: '',
+                        qty: 1,
+                        harga: 0,
+                        subtotal: 0
+                    });
 
-                rowIndex++;
-            });
+                },
 
-        document.addEventListener('input', function(e) {
+                removeRow(index) {
 
-            if (
-                e.target.classList.contains('qty') ||
-                e.target.classList.contains('harga') ||
-                e.target.id === 'diskon'
-            ) {
-                hitungTotal();
+                    this.items.splice(index, 1);
+
+                    if (this.items.length === 0) {
+                        this.addRow();
+                    }
+
+                    this.calculateTotal();
+
+                },
+
+                setProduct(index) {
+
+                    let item = this.items[index];
+
+                    let product = PRODUCTS.find(
+                        p => p.id == item.product_id
+                    );
+
+                    if (product) {
+                        item.harga = product.harga_beli ?? 0;
+                    }
+
+                    this.calc(index);
+
+                },
+
+                calc(index) {
+
+                    let item = this.items[index];
+
+                    item.subtotal =
+                        (item.qty || 0) *
+                        (item.harga || 0);
+
+                    this.calculateTotal();
+
+                },
+
+                calculateTotal() {
+
+                    this.subtotal =
+                        this.items.reduce((sum, item) => {
+                            return sum + (item.subtotal || 0);
+                        }, 0);
+
+                    this.grandTotal = Math.max(
+                        0,
+                        this.subtotal - (this.diskon || 0)
+                    );
+
+                }
+
             }
 
-        });
-
-        document.addEventListener('click', function(e) {
-
-            if (e.target.classList.contains('hapus-barang')) {
-
-                e.target.closest('tr').remove();
-
-                hitungTotal();
-            }
-
-        });
-
-        function hitungTotal() {
-
-            let subtotal = 0;
-
-            document.querySelectorAll('#tableBarang tbody tr')
-                .forEach(function(row) {
-
-                    let qty = parseFloat(
-                        row.querySelector('.qty').value
-                    ) || 0;
-
-                    let harga = parseFloat(
-                        row.querySelector('.harga').value
-                    ) || 0;
-
-                    let total = qty * harga;
-
-                    row.querySelector('.subtotal-item').value = total;
-
-                    subtotal += total;
-                });
-
-            document.getElementById('subtotal').value = subtotal;
-
-            let diskon =
-                parseFloat(document.getElementById('diskon').value) || 0;
-
-            document.getElementById('grand_total').value =
-                subtotal - diskon;
         }
-
-        hitungTotal();
     </script>
 
 </x-app-layout>

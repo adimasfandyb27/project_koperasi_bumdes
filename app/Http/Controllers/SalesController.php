@@ -53,8 +53,10 @@ class SalesController extends Controller
     public function create()
     {
         // dd(Product::all());
+        // $kodePenjualan = Sales::generateKode(now());
 
         return view('sales.create', [
+            'kodePenjualan' => Sales::generateKode(now()),
             'unitUsaha' => UnitUsaha::all(),
             'products' => Product::all(),
             'users' => User::all(),
@@ -68,7 +70,6 @@ class SalesController extends Controller
     {
         // dd($request->all());
         $request->validate([
-            'kode_penjualan' => 'required|unique:sales,kode_penjualan',
             'tanggal'        => 'required|date',
             'unit_usaha_id'  => 'required|exists:unit_usahas,id',
             'user_id'        => 'required|exists:users,id',
@@ -82,10 +83,11 @@ class SalesController extends Controller
 
         DB::beginTransaction();
 
+        $kodePenjualan = Sales::generateKode($request->tanggal);
         try {
 
             $sale = Sales::create([
-                'kode_penjualan' => $request->kode_penjualan,
+                'kode_penjualan' => $kodePenjualan,
                 'tanggal'        => $request->tanggal,
                 'unit_usaha_id'  => $request->unit_usaha_id,
                 'user_id'        => $request->user_id,

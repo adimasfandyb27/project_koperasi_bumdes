@@ -33,7 +33,8 @@
 
                     <div>
                         <label>Kode Penjualan</label>
-                        <input type="text" name="kode_penjualan" class="{{ $inputClass }}">
+                        <input type="text" value="{{ $kodePenjualan }}" readonly
+                            class="{{ $inputClass }} bg-gray-100">
                     </div>
 
                     <div>

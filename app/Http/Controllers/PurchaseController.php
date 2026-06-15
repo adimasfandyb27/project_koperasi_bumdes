@@ -61,10 +61,20 @@ class PurchaseController extends Controller
     public function create()
     {
         $suppliers = Supplier::all();
+
         $unitUsahas = UnitUsaha::all();
-        $products = Product::all();
+
+        $products = Product::select(
+            'id',
+            'nama_produk',
+            'harga_beli',
+            'unit_usaha_id',
+            'stok'
+        )->get();
+        $kodePembelian = Purchase::generateKode(now());
 
         return view('purchase.create', compact(
+            'kodePembelian',
             'suppliers',
             'unitUsahas',
             'products'
@@ -99,8 +109,12 @@ class PurchaseController extends Controller
 
             $diskon = $request->diskon ?? 0;
 
+            $kodePembelian = Purchase::generateKode(
+                $request->tanggal
+            );
+
             $purchase = Purchase::create([
-                'kode_pembelian' => 'PO-' . now()->format('YmdHis'),
+                'kode_pembelian' => $kodePembelian,
                 'tanggal' => $request->tanggal,
                 'supplier_id' => $request->supplier_id,
                 'user_id' => auth()->id(),
@@ -199,23 +213,40 @@ class PurchaseController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Purchase $purchase)
     {
-        $purchase = Purchase::with('details.product')
-            ->findOrFail($id);
+        $purchase->load('details');
 
-        $suppliers = Supplier::orderBy('nama_supplier')->get();
+        $suppliers = Supplier::all();
 
-        $unitUsahas = UnitUsaha::orderBy('nama_usaha')->get();
+        $unitUsahas = UnitUsaha::all();
 
-        $products = Product::orderBy('nama_produk')->get();
+        $products = Product::select(
+            'id',
+            'nama_produk',
+            'harga_beli',
+            'unit_usaha_id'
+        )->get();
 
-        return view('purchase.edit', compact(
-            'purchase',
-            'suppliers',
-            'unitUsahas',
-            'products'
-        ));
+        $purchaseDetails = $purchase->details->map(function ($item) {
+            return [
+                'product_id' => $item->product_id,
+                'qty'        => $item->qty,
+                'harga'      => $item->harga,
+                'subtotal'   => $item->subtotal,
+            ];
+        })->values();
+
+        return view(
+            'purchase.edit',
+            compact(
+                'purchase',
+                'suppliers',
+                'unitUsahas',
+                'products',
+                'purchaseDetails'
+            )
+        );
     }
 
     /**

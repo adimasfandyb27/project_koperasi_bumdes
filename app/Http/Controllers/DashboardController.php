@@ -16,11 +16,11 @@ use Spatie\Activitylog\Models\Activity;
 
 class DashboardController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('permission:dashboard.view')
-            ->only(['index']);
-    }
+    // public function __construct()
+    // {
+    //     $this->middleware('permission:dashboard.view')
+    //         ->only(['index']);
+    // }
     public function index()
     {
 
