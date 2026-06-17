@@ -208,9 +208,11 @@
                                 Harga Beli
                             </label>
 
-                            <input type="number" name="harga_beli" value="{{ old('harga_beli') }}" placeholder="0"
-                                class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3
-                                    focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 transition">
+                            <input type="text" id="harga_beli" placeholder="0"
+                                class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3">
+
+                            <input type="hidden" name="harga_beli" id="harga_beli_raw"
+                                value="{{ old('harga_beli') }}">
 
                         </div>
 
@@ -221,9 +223,11 @@
                                 Harga Jual
                             </label>
 
-                            <input type="number" name="harga_jual" value="{{ old('harga_jual') }}" placeholder="0"
-                                class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3
-                                    focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 transition">
+                            <input type="text" id="harga_jual" placeholder="0"
+                                class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3">
+
+                            <input type="hidden" name="harga_jual" id="harga_jual_raw"
+                                value="{{ old('harga_jual') }}">
 
                         </div>
 
@@ -286,7 +290,8 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
 
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 13l4 4L19 7" />
                         </svg>
 
                         Simpan Produk
@@ -327,6 +332,37 @@
                 'change',
                 updatePreview
             );
+
+        });
+    </script>
+    <script type="module">
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const hargaBeli = new Cleave('#harga_beli', {
+                numeral: true,
+                numeralThousandsGroupStyle: 'thousand',
+                delimiter: '.',
+                numeralDecimalMark: ','
+            });
+
+            const hargaJual = new Cleave('#harga_jual', {
+                numeral: true,
+                numeralThousandsGroupStyle: 'thousand',
+                delimiter: '.',
+                numeralDecimalMark: ','
+            });
+
+            document.getElementById('harga_beli')
+                .addEventListener('input', function() {
+                    document.getElementById('harga_beli_raw').value =
+                        hargaBeli.getRawValue();
+                });
+
+            document.getElementById('harga_jual')
+                .addEventListener('input', function() {
+                    document.getElementById('harga_jual_raw').value =
+                        hargaJual.getRawValue();
+                });
 
         });
     </script>

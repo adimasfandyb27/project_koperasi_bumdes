@@ -65,8 +65,10 @@
 
                     <div>
                         <label>Total Penjualan</label>
-                        <input type="number" name="total" x-model="total" readonly
+                        <input type="text" :value="'Rp ' + formatRupiah(total)" readonly
                             class="{{ $inputClass }} bg-gray-100">
+
+                        <input type="hidden" name="total" :value="total">
                     </div>
 
                     <div>
@@ -128,13 +130,16 @@
 
                                     {{-- HARGA --}}
                                     <td class="p-2">
-                                        <input type="number" x-model="item.harga" readonly
+                                        <input type="text" :value="'Rp ' + formatRupiah(item.harga)" readonly
                                             class="{{ $inputClass }} bg-gray-100">
+
+                                        <input type="hidden" :name="'items[' + index + '][harga]'"
+                                            :value="item.harga">
                                     </td>
 
                                     {{-- SUBTOTAL --}}
                                     <td class="p-2">
-                                        <input type="number" :value="item.subtotal" readonly
+                                        <input type="text" :value="'Rp ' + formatRupiah(item.subtotal)" readonly
                                             class="{{ $inputClass }} bg-gray-100">
                                     </td>
 
@@ -179,6 +184,14 @@
                     subtotal: 0
                 }],
 
+                formatRupiah(value) {
+
+                    return new Intl.NumberFormat(
+                        'id-ID'
+                    ).format(value || 0);
+
+                },
+                
                 init() {
                     this.$watch('unit_usaha_id', () => {
                         this.items = [{

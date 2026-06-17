@@ -64,10 +64,14 @@ Route::middleware('auth')->group(function () {
     //route purchase
     Route::get('/purchase/export-pdf', [PurchaseController::class, 'exportPdf'])
         ->name('purchase.export.pdf');
+    Route::get('/purchase/{purchase}/pdf', [PurchaseController::class, 'exportDetailPdf'])
+        ->name('purchase.pdf');
     Route::resource('purchase', PurchaseController::class);
     //route penjualan
     Route::get('/sales/export-pdf', [SalesController::class, 'exportPdf'])
         ->name('sales.export.pdf');
+    Route::get('/sales/{sale}/pdf', [SalesController::class, 'exportDetailPdf'])
+        ->name('sales.pdf');
     Route::resource('sales', SalesController::class);
 
     Route::resource('permissions', PermissionController::class)

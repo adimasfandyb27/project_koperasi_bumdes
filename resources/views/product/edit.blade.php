@@ -224,9 +224,13 @@
                             Harga Beli
                         </label>
 
-                        <input type="number" name="harga_beli" value="{{ old('harga_beli', $product->harga_beli) }}"
+                        <input type="text" id="harga_beli_display"
+                            value="{{ old('harga_beli', number_format($product->harga_beli, 0, ',', '.')) }}"
                             class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3
-                            focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100">
+    focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100">
+
+                        <input type="hidden" name="harga_beli" id="harga_beli"
+                            value="{{ old('harga_beli', $product->harga_beli) }}">
 
                     </div>
 
@@ -236,9 +240,13 @@
                             Harga Jual
                         </label>
 
-                        <input type="number" name="harga_jual" value="{{ old('harga_jual', $product->harga_jual) }}"
+                        <input type="text" id="harga_jual_display"
+                            value="{{ old('harga_jual', number_format($product->harga_jual, 0, ',', '.')) }}"
                             class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3
-                            focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100">
+    focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100">
+
+                        <input type="hidden" name="harga_jual" id="harga_jual"
+                            value="{{ old('harga_jual', $product->harga_jual) }}">
 
                     </div>
 
@@ -323,5 +331,45 @@
         </div>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const hargaBeli = new Cleave('#harga_beli_display', {
+                numeral: true,
+                numeralThousandsGroupStyle: 'thousand',
+                delimiter: '.',
+                numeralDecimalMark: ','
+            });
+
+            const hargaJual = new Cleave('#harga_jual_display', {
+                numeral: true,
+                numeralThousandsGroupStyle: 'thousand',
+                delimiter: '.',
+                numeralDecimalMark: ','
+            });
+
+            // Set nilai awal hidden input
+            document.getElementById('harga_beli').value =
+                hargaBeli.getRawValue();
+
+            document.getElementById('harga_jual').value =
+                hargaJual.getRawValue();
+
+            // Update saat user mengetik
+            document.getElementById('harga_beli_display')
+                .addEventListener('input', function() {
+                    document.getElementById('harga_beli').value =
+                        hargaBeli.getRawValue();
+                });
+
+            document.getElementById('harga_jual_display')
+                .addEventListener('input', function() {
+                    document.getElementById('harga_jual').value =
+                        hargaJual.getRawValue();
+                });
+
+        });
+    </script>
 
 </x-app-layout>

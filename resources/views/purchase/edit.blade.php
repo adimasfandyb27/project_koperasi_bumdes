@@ -130,12 +130,14 @@
                             Subtotal
                         </label>
 
-                        <input type="number" step="0.01" name="subtotal" x-model="subtotal" readonly
+                        <input type="text" :value="'Rp ' + formatRupiah(subtotal)" readonly
                             class="w-full border rounded-xl px-4 py-3 bg-gray-100">
+
+                        <input type="hidden" name="subtotal" :value="subtotal">
                     </div>
 
                     <!-- Diskon -->
-                    <div>
+                    {{-- <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
                             Diskon
                         </label>
@@ -146,7 +148,7 @@
                         @error('diskon')
                             <small class="text-red-500">{{ $message }}</small>
                         @enderror
-                    </div>
+                    </div> --}}
 
                     <div class="md:col-span-2">
 
@@ -219,16 +221,25 @@
 
                                             <td class="p-2">
 
-                                                <input type="number" step="0.01" x-model="item.harga"
-                                                    @input="calc(index)" :name="'details[' + index + '][harga]'"
+                                                <input type="text" x-rupiah :value="formatRupiah(item.harga)"
+                                                    @input="
+                                                            item.harga = parseInt(
+                                                                $event.target.value.replace(/\D/g,'')
+                                                            ) || 0;
+
+                                                            calc(index);
+                                                        "
                                                     class="w-full border rounded-lg px-3 py-2">
+
+                                                <input type="hidden" :name="'details[' + index + '][harga]'"
+                                                    :value="item.harga">
 
                                             </td>
 
                                             <td class="p-2">
 
-                                                <input type="number" :value="item.subtotal" readonly
-                                                    class="w-full border rounded-lg px-3 py-2 bg-gray-100">
+                                                <input type="text" :value="'Rp ' + formatRupiah(item.subtotal)"
+                                                    readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100">
 
                                             </td>
 
@@ -260,8 +271,10 @@
                             Grand Total
                         </label>
 
-                        <input type="number" step="0.01" name="grand_total" :value="grandTotal" readonly
+                        <input type="text" :value="'Rp ' + formatRupiah(grandTotal)" readonly
                             class="w-full border rounded-xl px-4 py-3 bg-gray-100">
+
+                        <input type="hidden" name="grand_total" :value="grandTotal">
 
                         @error('grand_total')
                             <small class="text-red-500">{{ $message }}</small>
@@ -326,6 +339,13 @@
                     harga: Number(item.harga),
                     subtotal: Number(item.subtotal),
                 })),
+
+                formatRupiah(value) {
+
+                    return new Intl.NumberFormat('id-ID')
+                        .format(value || 0);
+
+                },
 
                 init() {
                     console.log('PURCHASE_DETAILS', PURCHASE_DETAILS);

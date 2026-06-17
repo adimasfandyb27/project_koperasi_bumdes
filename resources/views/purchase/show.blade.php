@@ -13,10 +13,18 @@
                 </p>
             </div>
 
-            <a href="{{ route('purchase.index') }}"
-                class="px-5 py-3 bg-gray-200 rounded-xl">
-                Kembali
-            </a>
+            <div class="flex gap-2">
+
+                <a href="{{ route('purchase.pdf', $purchase->id) }}" target="_blank"
+                    class="px-5 py-3 bg-red-600 text-white rounded-xl hover:bg-red-700">
+                    Export PDF
+                </a>
+
+                <a href="{{ route('purchase.index') }}" class="px-5 py-3 bg-gray-200 rounded-xl">
+                    Kembali
+                </a>
+
+            </div>
 
         </div>
     </x-slot>
@@ -71,14 +79,13 @@
                     <span class="text-gray-500">Status</span>
 
                     <p>
-                        <span class="px-3 py-1 rounded-full text-sm
-                            @if($purchase->status == 'received')
-                                bg-green-100 text-green-700
+                        <span
+                            class="px-3 py-1 rounded-full text-sm
+                            @if ($purchase->status == 'received') bg-green-100 text-green-700
                             @elseif($purchase->status == 'draft')
                                 bg-yellow-100 text-yellow-700
                             @else
-                                bg-red-100 text-red-700
-                            @endif">
+                                bg-red-100 text-red-700 @endif">
 
                             {{ ucfirst($purchase->status) }}
 
@@ -89,7 +96,7 @@
 
             </div>
 
-            @if($purchase->keterangan)
+            @if ($purchase->keterangan)
                 <div class="mt-4">
 
                     <span class="text-gray-500">
@@ -133,7 +140,6 @@
                     <tbody>
 
                         @forelse($purchase->details as $detail)
-
                             <tr class="border-t">
 
                                 <td class="px-6 py-4">
@@ -161,12 +167,10 @@
                         @empty
 
                             <tr>
-                                <td colspan="5"
-                                    class="text-center py-8 text-gray-500">
+                                <td colspan="5" class="text-center py-8 text-gray-500">
                                     Tidak ada detail barang
                                 </td>
                             </tr>
-
                         @endforelse
 
                     </tbody>

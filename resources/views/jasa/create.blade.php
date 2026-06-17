@@ -159,9 +159,11 @@
 
                             </label>
 
-                            <input type="number" name="harga" value="{{ old('harga') }}" placeholder="0"
+                            <input type="text" id="harga_display" value="{{ old('harga') }}" placeholder="0"
                                 class="w-full rounded-2xl border border-slate-300 px-4 py-3
-                                focus:border-teal-500 focus:ring-4 focus:ring-teal-100">
+    focus:border-teal-500 focus:ring-4 focus:ring-teal-100">
+
+                            <input type="hidden" name="harga" id="harga" value="{{ old('harga') }}">
 
                             @error('harga')
                                 <p class="text-red-500 text-sm mt-2">
@@ -243,6 +245,21 @@
 
             updatePreview();
             unitUsaha.addEventListener('change', updatePreview);
+
+            // Cleave Harga Jasa
+            const harga = new Cleave('#harga_display', {
+                numeral: true,
+                numeralThousandsGroupStyle: 'thousand',
+                delimiter: '.',
+                numeralDecimalMark: ','
+            });
+
+            // sync hidden input
+            document.getElementById('harga_display')
+                .addEventListener('input', function() {
+                    document.getElementById('harga').value =
+                        harga.getRawValue();
+                });
 
         });
     </script>

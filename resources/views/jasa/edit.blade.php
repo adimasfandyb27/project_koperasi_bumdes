@@ -164,9 +164,13 @@
 
                             </label>
 
-                            <input type="number" name="harga" value="{{ old('harga', $jasa->harga) }}"
+                            <input type="text" id="harga_display"
+                                value="{{ old('harga', number_format($jasa->harga, 0, ',', '.')) }}"
                                 placeholder="Masukkan harga jasa"
                                 class="w-full rounded-2xl border border-slate-300 bg-white px-4 py-3 focus:border-sky-500 focus:ring-4 focus:ring-sky-100">
+
+                            <input type="hidden" name="harga" id="harga"
+                                value="{{ old('harga', $jasa->harga) }}">
 
                             @error('harga')
                                 <p class="mt-2 text-sm text-red-500">
@@ -245,5 +249,29 @@
         </div>
 
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            const harga = new Cleave('#harga_display', {
+                numeral: true,
+                numeralThousandsGroupStyle: 'thousand',
+                delimiter: '.',
+                numeralDecimalMark: ','
+            });
+
+            // isi nilai awal hidden input
+            document.getElementById('harga').value =
+                harga.getRawValue();
+
+            // update saat user mengetik
+            document.getElementById('harga_display')
+                .addEventListener('input', function() {
+                    document.getElementById('harga').value =
+                        harga.getRawValue();
+                });
+
+        });
+    </script>
 
 </x-app-layout>

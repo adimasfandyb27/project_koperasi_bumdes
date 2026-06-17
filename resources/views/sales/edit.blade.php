@@ -74,8 +74,10 @@
 
                     <div>
                         <label>Total</label>
-                        <input type="number" :value="total" readonly
+                        <input type="text" :value="'Rp ' + formatRupiah(total)" readonly
                             class="w-full border rounded-xl px-4 py-3 bg-gray-100">
+
+                        <input type="hidden" name="total" :value="total">
                     </div>
 
                     <div>
@@ -148,7 +150,8 @@
 
                                     {{-- PRODUK --}}
                                     <td class="border p-2">
-                                        <select x-model="item.product_id" @change="syncProduct(index)"
+                                        <select :value="item.product_id"
+                                            @change="syncProduct(index, $event.target.value)"
                                             :name="'items[' + index + '][product_id]'"
                                             class="w-full border rounded px-2 py-1">
 
@@ -171,13 +174,16 @@
 
                                     {{-- HARGA --}}
                                     <td class="border p-2">
-                                        <input type="number" x-model="item.harga" readonly
+                                        <input type="text" :value="'Rp ' + formatRupiah(item.harga)" readonly
                                             class="w-full border rounded px-2 py-1 bg-gray-100">
+
+                                        <input type="hidden" :name="'items[' + index + '][harga]'"
+                                            :value="item.harga">
                                     </td>
 
                                     {{-- SUBTOTAL --}}
                                     <td class="border p-2">
-                                        <input type="number" :value="item.subtotal" readonly
+                                        <input type="text" :value="'Rp ' + formatRupiah(item.subtotal)" readonly
                                             class="w-full border rounded px-2 py-1 bg-gray-100">
                                     </td>
 
@@ -225,9 +231,13 @@
                 unit_usaha_id: String(@json($sale->unit_usaha_id)),
                 items: @json($items),
 
+                formatRupiah(value) {
+                    return new Intl.NumberFormat('id-ID')
+                        .format(value || 0);
+                },
                 init() {
-                    console.log('items', this.items);
-                    console.log('products', window.PRODUCTS);
+                    // console.log('items', this.items);
+                    // console.log('products', window.PRODUCTS);
 
                     this.items.forEach(item => {
                         item.product_id = String(item.product_id);
@@ -247,16 +257,30 @@
                     return this.items.reduce((s, i) => s + (i.subtotal || 0), 0);
                 },
 
-                syncProduct(index) {
+                syncProduct(index, productId) {
+                    console.log('SYNC JALAN', index, productId);
+
                     let item = this.items[index];
-                    let product = window.PRODUCTS.find(p => String(p.id) === String(item.product_id));
+
+                    // 🔥 langsung pakai value dari event (bukan x-model)
+                    item.product_id = productId;
+
+                    let product = window.PRODUCTS.find(
+                        p => String(p.id) === String(productId)
+                    );
+
+                    console.log('PRODUCT DITEMUKAN', product);
 
                     if (product) {
-                        item.harga = parseFloat(product.harga_jual);
+                        const hargaBaru = parseFloat(product.harga_jual || 0);
+
+                        item.harga = hargaBaru;
+                        item.subtotal = (item.qty || 0) * hargaBaru;
                     }
 
                     this.calc(index);
                 },
+
 
                 calc(index) {
                     let item = this.items[index];
@@ -264,6 +288,7 @@
                     item.harga = parseFloat(item.harga) || 0;
                     item.subtotal = item.qty * item.harga;
                 }
+
             }
         }
     </script>

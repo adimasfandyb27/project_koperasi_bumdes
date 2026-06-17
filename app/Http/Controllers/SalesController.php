@@ -197,6 +197,27 @@ class SalesController extends Controller
         return view('sales.show', compact('sale'));
     }
 
+    public function exportDetailPdf($id)
+    {
+        $sale = Sales::with([
+            'unitUsaha',
+            'user',
+            'details.product'
+        ])->findOrFail($id);
+
+        $pdf = Pdf::loadView(
+            'sales.detail-pdf',
+            compact('sale')
+        );
+
+        return $pdf->stream(
+            'penjualan-' . $sale->kode_penjualan . '.pdf'
+        );
+
+        // kalau ingin download langsung:
+        // return $pdf->download('penjualan-'.$sale->kode_penjualan.'.pdf');
+    }
+
     /**
      * Show the form for editing the specified resource.
      */

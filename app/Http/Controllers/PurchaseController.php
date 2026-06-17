@@ -187,8 +187,6 @@ class PurchaseController extends Controller
                 ->log("Pembelian dibuat: {$purchase->kode_pembelian} total Rp {$purchase->grand_total}");
         });
 
-
-
         return redirect()
             ->route('purchase.index')
             ->with('success', 'Data pembelian berhasil ditambahkan');
@@ -209,7 +207,27 @@ class PurchaseController extends Controller
         // dd($purchase);
         return view('purchase.show', compact('purchase'));
     }
+    public function exportDetailPdf($id)
+    {
+        $purchase = Purchase::with([
+            'supplier',
+            'unitUsaha',
+            'user',
+            'details.product'
+        ])->findOrFail($id);
 
+        $pdf = Pdf::loadView(
+            'purchase.detail-pdf',
+            compact('purchase')
+        );
+
+        return $pdf->stream(
+            'pembelian-' . $purchase->kode_pembelian . '.pdf'
+        );
+
+        // atau download:
+        // return $pdf->download('pembelian-'.$purchase->kode_pembelian.'.pdf');
+    }
     /**
      * Show the form for editing the specified resource.
      */

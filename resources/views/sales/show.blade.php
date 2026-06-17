@@ -112,7 +112,12 @@
             </div>
 
             <!-- BUTTON -->
-            <div class="mt-6 flex justify-end">
+            <div class="mt-6 flex justify-end gap-2">
+
+                <a href="{{ route('sales.pdf', $sale->id) }}" target="_blank"
+                    class="px-5 py-2 bg-red-600 text-white rounded-xl">
+                    Export PDF
+                </a>
 
                 <a href="{{ route('sales.index') }}" class="px-5 py-2 bg-gray-200 rounded-xl">
                     Kembali

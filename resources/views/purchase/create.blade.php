@@ -119,8 +119,10 @@
                             Subtotal
                         </label>
 
-                        <input class="w-full border rounded-xl px-4 py-3" type="number" step="0.01" name="subtotal"
-                            x-model="subtotal" readonly>
+                        <input class="w-full border rounded-xl px-4 py-3 bg-gray-100" type="text"
+                            :value="'Rp ' + formatRupiah(subtotal)" readonly>
+
+                        <input type="hidden" name="subtotal" :value="subtotal">
                     </div>
 
                     <!-- Diskon -->
@@ -212,16 +214,25 @@
 
                                             <td class="p-2">
 
-                                                <input type="number" step="0.01" x-model="item.harga"
-                                                    @input="calc(index)" :name="'details[' + index + '][harga]'"
+                                                <input type="text" x-rupiah :value="formatRupiah(item.harga)"
+                                                    @input="
+                                                            item.harga = parseInt(
+                                                                $event.target.value.replace(/\D/g,'')
+                                                            ) || 0;
+
+                                                            calc(index);
+                                                        "
                                                     class="w-full border rounded-lg px-3 py-2">
+
+                                                <input type="hidden" :name="'details[' + index + '][harga]'"
+                                                    :value="item.harga">
 
                                             </td>
 
                                             <td class="p-2">
 
-                                                <input type="number" :value="item.subtotal" readonly
-                                                    class="w-full border rounded-lg px-3 py-2 bg-gray-100">
+                                                <input type="text" :value="'Rp ' + formatRupiah(item.subtotal)"
+                                                    readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100">
 
                                             </td>
 
@@ -254,8 +265,10 @@
                             Grand Total
                         </label>
 
-                        <input class="w-full border rounded-xl px-4 py-3 bg-gray-100" type="number" step="0.01"
-                            name="grand_total" :value="grandTotal" readonly>
+                        <input type="text" :value="'Rp ' + formatRupiah(grandTotal)" readonly
+                            class="w-full border rounded-xl px-4 py-3 bg-gray-100">
+
+                        <input type="hidden" name="grand_total" :value="grandTotal">
 
                     </div>
 
@@ -266,8 +279,7 @@
                             Keterangan
                         </label>
 
-                        <textarea name="keterangan" rows="4" class="w-full border rounded-xl px-4 py-3"
-                            placeholder="Catatan tambahan...">{{ old('keterangan') }}</textarea>
+                        <textarea name="keterangan" rows="4" class="w-full border rounded-xl px-4 py-3" placeholder="Catatan tambahan...">{{ old('keterangan') }}</textarea>
 
                     </div>
 
@@ -299,7 +311,6 @@
         const PRODUCTS = @json($products);
 
         function purchaseForm() {
-
             return {
 
                 unit_usaha_id: '',
@@ -316,6 +327,14 @@
                     harga: 0,
                     subtotal: 0
                 }],
+
+                formatRupiah(value) {
+
+                    return new Intl.NumberFormat(
+                        'id-ID'
+                    ).format(value || 0);
+
+                },
 
                 init() {
 
